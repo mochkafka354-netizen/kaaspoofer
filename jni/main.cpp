@@ -134,7 +134,8 @@ static void h_vkPP2K(void* d, void* s) { o_vkPP2K(d, s); fixVk((VkPP*)((char*)s 
 
 template <class F> static void hook(void* t, void* h, F* orig, const char* nm) {
   if (!t) return;
-  if (DobbyHook(t, (dobby_dummy_func_t)h, (dobby_dummy_func_t*)orig) == 0) LOG("hooked %s", nm);
+  typedef int (*hook_fn)(void*, void*, void*);
+  if (((hook_fn)DobbyHook)(t, h, (void*)orig) == 0) LOG("hooked %s", nm);
 }
 static void* sym(const char* lib, const char* s) {
   void* h = lib ? dlopen(lib, RTLD_NOW | RTLD_NOLOAD) : RTLD_DEFAULT;
