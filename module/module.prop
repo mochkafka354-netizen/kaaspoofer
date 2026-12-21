@@ -1,0 +1,6 @@
+id=kaa_spoofer
+name=Spoofer by Kaa
+version=v2.0.0-native
+versionCode=2
+author=Kaa
+description=Per-app CPU/GPU/device spoof (Zygisk + inline native hook + WebUI).
