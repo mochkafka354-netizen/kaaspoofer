@@ -7,12 +7,23 @@ jobs:
       - uses: actions/checkout@v4
       - name: Ambil zygisk.hpp
         run: curl -fsSL https://raw.githubusercontent.com/topjohnwu/zygisk-module-sample/master/module/jni/zygisk.hpp -o jni/zygisk.hpp
-      - name: Ambil Dobby (versi lama stabil)
+      - name: Ambil Dobby (coba beberapa versi sampai ada yang compile)
         run: |
           git clone https://github.com/jmpews/Dobby.git dobby-src
-          cd dobby-src
-          git checkout $(git rev-list -n 1 --before="2023-06-01" HEAD)
-          git log -1 --format='%h %ci'
+          TC=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake
+          OK=""
+          for D in 2022-01-01 2022-06-01 2022-12-01 2023-03-01 2024-01-01 2024-08-01 2025-03-01 2025-10-01; do
+            C=$(git -C dobby-src rev-list -n 1 --before="$D" HEAD)
+            [ -z "$C" ] && continue
+            git -C dobby-src checkout -q -f "$C"
+            echo "== coba $D ($C)"
+            rm -rf dobby-test
+            if cmake -S dobby-src -B dobby-test -G Ninja -DCMAKE_TOOLCHAIN_FILE=$TC -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 -DCMAKE_BUILD_TYPE=Release -DDOBBY_GENERATE_SHARED=OFF >/dev/null 2>&1 \
+               && cmake --build dobby-test --target dobby_static >/dev/null 2>&1; then
+              echo "== DOBBY OK: $D ($C)"; OK=1; break
+            fi
+          done
+          [ -n "$OK" ] || { echo "Tidak ada versi Dobby yang compile"; exit 1; }
       - name: Build arm64
         run: |
           cmake -S jni -B out -G Ninja \
